@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LifeLine — Hospital Emergency Triage Engine</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- ============== SIDEBAR ============== -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">+</div>
+    <div>
+      <h1>LifeLine</h1>
+      <small>Triage Engine</small>
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="nav-link active" data-view="dashboard">📊 Dashboard</a>
+    <a href="#" class="nav-link" data-view="add">➕ Add Patient</a>
+    <a href="#" class="nav-link" data-view="sorting">⚙️ Sorting Analysis</a>
+    <a href="#" class="nav-link" data-view="scheduling">🩺 Scheduling</a>
+    <a href="#" class="nav-link" data-view="gantt">📈 Gantt Chart</a>
+    <a href="#" class="nav-link" data-view="queue">🚨 Queue Monitor</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button id="darkToggle" class="ghost-btn">🌙 Dark Mode</button>
+    <div id="liveClock" class="clock">--:--:--</div>
+  </div>
+</aside>
+
+<!-- ============== MAIN ============== -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h2 id="viewTitle">Dashboard</h2>
+      <p class="muted">Real-time emergency triage overview</p>
+    </div>
+    <div class="topbar-actions">
+      <input id="searchInput" type="text" placeholder="🔍 Search patient..." />
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div id="alertBox" class="alert-box hidden"></div>
+
+  <!-- ============== DASHBOARD ============== -->
+  <section class="view active" id="view-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card critical">
+        <h3 id="statCritical">0</h3><p>Critical</p>
+      </div>
+      <div class="stat-card moderate">
+        <h3 id="statModerate">0</h3><p>Moderate</p>
+      </div>
+      <div class="stat-card stable">
+        <h3 id="statStable">0</h3><p>Stable</p>
+      </div>
+      <div class="stat-card total">
+        <h3 id="statTotal">0</h3><p>Total Patients</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Patient Queue</h3>
+      <div class="table-wrap">
+        <table id="patientTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>HR</th><th>BP</th><th>O₂</th>
+              <th>Symptom</th><th>Treat (min)</th><th>Priority</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="patientTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== ADD PATIENT ============== -->
+  <section class="view" id="view-add">
+    <div class="card">
+      <h3>Add New Patient</h3>
+      <form id="patientForm" class="form-grid">
+        <label>Patient ID<input name="id" required /></label>
+        <label>Name<input name="name" required /></label>
+        <label>Heart Rate (bpm)<input name="hr" type="number" required /></label>
+        <label>Blood Pressure (sys)<input name="bp" type="number" required /></label>
+        <label>Oxygen Level (%)<input name="oxygen" type="number" required /></label>
+        <label>Symptom
+          <select name="symptom">
+            <option>Fever</option><option>Chest Pain</option><option>Stroke</option>
+            <option>Burn</option><option>Fracture</option><option>Unconscious</option>
+          </select>
+        </label>
+        <label>Treatment Time (min)<input name="treat" type="number" required /></label>
+        <div class="form-actions" style="grid-column: 1 / -1;">
+  <button type="submit" class="primary-btn">
+    Add Patient
+  </button>
+
+  <button type="button" id="randomBtn" class="secondary-btn">
+    🎲 Generate Random (15)
+  </button>
+
+  <button type="button" id="clearBtn" class="danger-btn">
+    🗑 Clear All
+  </button>
+</div>
+      </form>
+    </div>
+  </section>
+
+ <!-- ============== SORTING ============== -->
+<section class="view" id="view-sorting">
+  <div class="card">
+    <h3>Sorting Analysis (DAA)</h3>
+
+    <div class="btn-row">
+      <button id="selectionBtn" class="primary-btn" onclick="runSort('selection')">
+        Selection Sort — O(n²)
+      </button>
+
+      <button id="mergeBtn" class="primary-btn" onclick="runSort('merge')">
+        Merge Sort — O(n log n)
+      </button>
+    </div>
+
+    <div id="sortResult" class="result-box"></div>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Selection Sort</h4>
+        <p>Time: O(n²)</p>
+        <p>Space: O(1)</p>
+        <p>Best for small datasets.</p>
+      </div>
+
+      <div class="compare-card">
+        <h4>Merge Sort</h4>
+        <p>Time: O(n log n)</p>
+        <p>Space: O(n)</p>
+        <p>Stable & efficient.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="sortTable">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Symptom</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+
+        <tbody id="sortTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+  <!-- ============== SCHEDULING ============== -->
+  <section class="view" id="view-scheduling">
+    <div class="card">
+      <h3>Scheduling Simulation (OS)</h3>
+      <div class="btn-row">
+        <button id="priorityBtn" class="primary-btn" onclick="runPreemptivePriority()">Priority Scheduling</button>
+        <button id="rrBtn" class="primary-btn" onclick="runRoundRobin()">
+  Round Robin
+</button>
+        <label class="inline-label">Quantum:
+          <input id="quantum" type="number" value="5" min="1" style="width:70px"/>
+        </label>
+      </div>
+      <div id="currentlyTreating" class="current-box">No patient being treated</div>
+      <div class="table-wrap">
+        <table id="schedTable">
+          <thead><tr><th>Order</th><th>ID</th><th>Name</th><th>Wait</th><th>Turnaround</th><th>Remaining</th></tr></thead>
+          <tbody id="schedTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== GANTT ============== -->
+  <section class="view" id="view-gantt">
+    <div class="card">
+      <h3>Gantt Chart</h3>
+      <p class="muted">Run a scheduling simulation to populate the chart.</p>
+      <div class="gantt-container">
+  <div id="ganttWrap" class="gantt-wrap"></div>
+  <div id="ganttTimeline" class="gantt-timeline"></div>
+</div>
+    </div>
+  </section>
+
+  <!-- ============== QUEUE MONITOR ============== -->
+  <section class="view" id="view-queue">
+    <div class="card">
+      <h3>Live Queue Monitor</h3>
+      <div class="monitor-grid">
+        <div>
+          <h4 style="color:var(--red)">🔴 Critical</h4>
+          <ul id="qCritical" class="q-list"></ul>
+        </div>
+        <div>
+          <h4 style="color:var(--yellow)">🟡 Moderate</h4>
+          <ul id="qModerate" class="q-list"></ul>
+        </div>
+        <div>
+          <h4 style="color:var(--green)">🟢 Stable</h4>
+          <ul id="qStable" class="q-list"></ul>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:1rem">⏳ Aging mechanism active — waiting patients automatically gain priority every 15 minutes.</p>
+    </div>
+  </section>
+</main>
+
+<script src="script.js" defer></script>
+</body>
+</html>
